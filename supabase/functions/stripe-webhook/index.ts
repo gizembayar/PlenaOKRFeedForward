@@ -64,6 +64,38 @@ Deno.serve(async (req) => {
           }
           await syncSubscription(sub);
         }
+        // Tek seferlik eğitim satın alma → erişim kaydı
+        if (
+          s.mode === "payment" &&
+          s.payment_status === "paid" &&
+          s.metadata?.kind === "course" &&
+          s.metadata.course_id &&
+          s.metadata.supabase_user_id
+        ) {
+          const { error } = await admin.from("enrollments").upsert({
+            user_id: s.metadata.supabase_user_id,
+            course_id: s.metadata.course_id,
+            source: "purchase",
+            amount_try: s.amount_total != null ? Math.round(s.amount_total / 100) : null,
+            stripe_session_id: s.id,
+          });
+          if (error) throw error;
+        }
+        break;
+      }
+      // İade edilen eğitim satın alımında erişimi kaldır.
+      case "charge.refunded": {
+        const charge = event.data.object as Stripe.Charge;
+        if (charge.refunded && charge.payment_intent) {
+          const pi = await stripe.paymentIntents.retrieve(charge.payment_intent as string);
+          if (pi.metadata?.kind === "course" && pi.metadata.course_id && pi.metadata.supabase_user_id) {
+            await admin
+              .from("enrollments")
+              .delete()
+              .eq("user_id", pi.metadata.supabase_user_id)
+              .eq("course_id", pi.metadata.course_id);
+          }
+        }
         break;
       }
       case "customer.subscription.created":

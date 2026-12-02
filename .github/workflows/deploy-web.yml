@@ -42,6 +42,8 @@ jobs:
           --dart-define=SITE_URL=https://notdulbutcool.com
           --dart-define=SUPABASE_URL=${{ vars.SUPABASE_URL }}
           --dart-define=SUPABASE_ANON_KEY=${{ vars.SUPABASE_ANON_KEY }}
+          --dart-define=HERO_VIDEO_URL=${{ vars.HERO_VIDEO_URL }}
+          --dart-define=MAX_UPLOAD_MB=${{ vars.MAX_UPLOAD_MB || 50 }}
 
       # Tek sayfa uygulama: /uyelik gibi yollar yenilendiğinde 404 yerine uygulama açılsın.
       - run: cp build/web/index.html build/web/404.html

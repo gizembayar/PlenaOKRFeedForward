@@ -29,6 +29,9 @@ class Session extends ChangeNotifier {
   List<String> get done => _data?.done ?? const [];
   bool get needsOnboarding => signedIn && life.isEmpty;
 
+  /// Demo modda herkes yönetim panelini deneyebilir.
+  bool get isAdmin => signedIn && (backend.isDemo || (user?.isAdmin ?? false));
+
   bool canAccess(ContentItem item) => tier.includes(item.requiredTier);
   bool isSaved(String id) => saved.contains(id);
   bool isDone(String id) => done.contains(id);

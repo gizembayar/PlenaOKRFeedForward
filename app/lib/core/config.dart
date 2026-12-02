@@ -27,5 +27,8 @@ abstract final class AppConfig {
     defaultValue: true,
   );
 
+  /// Ana sayfa videosu için yedek adres (yönetim panelinden yükleme tercih edilir).
+  static const heroVideoUrl = String.fromEnvironment('HERO_VIDEO_URL');
+
   static bool get isDemo => supabaseUrl.isEmpty || supabaseAnonKey.isEmpty;
 }

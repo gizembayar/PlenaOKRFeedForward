@@ -259,12 +259,16 @@ class AppUser {
     required this.email,
     this.displayName,
     this.tier = Tier.free,
+    this.isAdmin = false,
   });
 
   final String id;
   final String email;
   final String? displayName;
   final Tier tier;
+
+  /// İçerik yönetimi (eğitim, ders, dosya yükleme) yetkisi.
+  final bool isAdmin;
 
   String get greetingName => (displayName?.trim().isNotEmpty ?? false)
       ? displayName!.split(' ').first
@@ -275,5 +279,6 @@ class AppUser {
     email: email,
     displayName: displayName ?? this.displayName,
     tier: tier ?? this.tier,
+    isAdmin: isAdmin,
   );
 }

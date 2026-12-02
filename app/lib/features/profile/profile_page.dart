@@ -100,6 +100,30 @@ class ProfilePage extends StatelessWidget {
             ],
           ),
         ),
+        if (s.isAdmin) ...[
+          const SectionLabel('Yönetim'),
+          CoolCard(
+            color: Brand.kobaltSoft,
+            border: false,
+            onTap: () => context.push('/admin'),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.dashboard_customize_outlined,
+                  color: Brand.kobalt,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    'Yönetim paneli: eğitimler, dersler, video ve PDF yükleme',
+                    style: BrandText.body(),
+                  ),
+                ),
+                const Icon(Icons.chevron_right, color: Brand.kobalt),
+              ],
+            ),
+          ),
+        ],
         const SectionLabel('Kontrol sende'),
         ListTile(
           contentPadding: EdgeInsets.zero,

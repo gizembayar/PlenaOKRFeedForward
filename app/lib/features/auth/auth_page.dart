@@ -8,10 +8,19 @@ import '../../widgets/brand.dart';
 
 /// Giriş ve kayıt — web ve mobilde aynı ekran.
 class AuthPage extends StatefulWidget {
-  const AuthPage({super.key, required this.signUp, this.plan, this.period});
+  const AuthPage({
+    super.key,
+    required this.signUp,
+    this.plan,
+    this.period,
+    this.next,
+  });
   final bool signUp;
   final String? plan;
   final String? period;
+
+  /// Girişten sonra dönülecek site içi yol (ör. /egitim/kariyere-donus).
+  final String? next;
 
   @override
   State<AuthPage> createState() => _AuthPageState();
@@ -37,6 +46,8 @@ class _AuthPageState extends State<AuthPage> {
   }
 
   String get _afterAuth {
+    final n = widget.next;
+    if (n != null && n.startsWith('/') && !n.startsWith('//')) return n;
     final p = widget.plan;
     if (p != null && p != 'free') {
       return '/app/uyelik?plan=$p&donem=${widget.period ?? 'yearly'}';
@@ -298,7 +309,9 @@ class _AuthPageState extends State<AuthPage> {
                 const SizedBox(height: 16),
                 TextButton(
                   onPressed: () {
-                    final q = widget.plan == null
+                    final q = widget.next != null
+                        ? '?sonra=${Uri.encodeComponent(widget.next!)}'
+                        : widget.plan == null
                         ? ''
                         : '?plan=${widget.plan}&donem=${widget.period ?? 'yearly'}';
                     context.go(widget.signUp ? '/giris$q' : '/kayit$q');

@@ -5,6 +5,9 @@ import '../../core/theme.dart';
 import '../../data/models.dart';
 import '../../widgets/brand.dart';
 import '../../widgets/public_scaffold.dart';
+import '../../services/lms.dart';
+import '../../widgets/hero_video.dart';
+import '../lms/course_widgets.dart';
 import '../pricing/pricing_table.dart';
 
 /// Web ana sayfası — markanın vitrini.
@@ -31,6 +34,7 @@ class LandingPage extends StatelessWidget {
         _Promise(),
         _HowItWorks(),
         _Pillars(),
+        _CoursesShowcase(),
         _SampleWeek(),
         _CoolAreas(),
         _Manifesto(),
@@ -224,7 +228,7 @@ class _Hero extends StatelessWidget {
                 children: [
                   Expanded(flex: 11, child: text),
                   const SizedBox(width: 40),
-                  const Expanded(flex: 9, child: _HeroArt(size: 460)),
+                  const Expanded(flex: 9, child: _HeroMedia(size: 460)),
                 ],
               )
             : Column(
@@ -232,10 +236,26 @@ class _Hero extends StatelessWidget {
                 children: [
                   text,
                   const SizedBox(height: 40),
-                  const Center(child: _HeroArt(size: 320)),
+                  const Center(child: _HeroMedia(size: 320)),
                 ],
               ),
       ),
+    );
+  }
+}
+
+/// Yönetim panelinden video yüklendiyse video, yoksa marka kompozisyonu.
+class _HeroMedia extends StatelessWidget {
+  const _HeroMedia({required this.size});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = context.lms.heroVideoUrl;
+    final art = _HeroArt(size: size);
+    if (url == null) return art;
+    return Center(
+      child: HeroVideo(url: url, fallback: art, width: size * 0.82),
     );
   }
 }
@@ -569,6 +589,40 @@ class _Pillars extends StatelessWidget {
                   ),
                 ),
             ]),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Eğitimler vitrini ──────────────────────────────────────────────────────
+
+class _CoursesShowcase extends StatelessWidget {
+  const _CoursesShowcase();
+
+  @override
+  Widget build(BuildContext context) {
+    final courses = context.lms.publishedCourses.take(3).toList();
+    if (courses.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 104),
+      child: MaxWidth(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const _SectionHead(
+              eyebrow: 'Eğitimler',
+              title: 'Kendi hızında,\nkendi evinde.',
+              lead: 'Kısa videolar ve uygulamalı PDF kitapçıklar. Bir kez al, ömür boyu izle.',
+            ),
+            const SizedBox(height: 40),
+            CourseGrid(courses),
+            const SizedBox(height: 28),
+            OutlinedButton(
+              onPressed: () => context.go('/egitimler'),
+              child: const Text('Tüm eğitimleri gör'),
+            ),
           ],
         ),
       ),

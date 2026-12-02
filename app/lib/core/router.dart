@@ -2,7 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/admin/admin_course_page.dart';
+import '../features/admin/admin_page.dart';
 import '../features/auth/auth_page.dart';
+import '../features/lms/catalog_page.dart';
+import '../features/lms/course_page.dart';
+import '../features/lms/lesson_page.dart';
 import '../features/content/content_page.dart';
 import '../features/discover/discover_page.dart';
 import '../features/landing/landing_page.dart';
@@ -40,10 +45,17 @@ GoRouter buildRouter(Session session) {
       final q = state.uri.queryParameters;
       final isAuth = path == '/giris' || path == '/kayit';
 
-      if (path.startsWith('/app') && !session.signedIn) {
-        return '/giris';
+      if ((path.startsWith('/app') || path.startsWith('/admin')) &&
+          !session.signedIn) {
+        return '/giris?sonra=${Uri.encodeComponent(state.uri.toString())}';
       }
+      if (path.startsWith('/admin') && !session.isAdmin) return '/app/bugun';
       if (isAuth && session.signedIn) {
+        // Girişten sonra gelinen sayfaya dön (yalnızca site içi yollar).
+        final next = q['sonra'];
+        if (next != null && next.startsWith('/') && !next.startsWith('//')) {
+          return next;
+        }
         final plan = q['plan'];
         if (plan != null && plan != 'free') {
           return '/app/uyelik?plan=$plan&donem=${q['donem'] ?? 'yearly'}';
@@ -70,6 +82,7 @@ GoRouter buildRouter(Session session) {
           signUp: false,
           plan: s.uri.queryParameters['plan'],
           period: s.uri.queryParameters['donem'],
+          next: s.uri.queryParameters['sonra'],
         ),
       ),
       GoRoute(
@@ -78,9 +91,33 @@ GoRouter buildRouter(Session session) {
           signUp: true,
           plan: s.uri.queryParameters['plan'],
           period: s.uri.queryParameters['donem'],
+          next: s.uri.queryParameters['sonra'],
         ),
       ),
       GoRoute(path: '/app', redirect: (_, _) => '/app/bugun'),
+      // ── Eğitim platformu ──
+      GoRoute(path: '/egitimler', builder: (_, _) => const CatalogPage()),
+      GoRoute(
+        path: '/egitim/:slug',
+        builder: (_, s) => CoursePage(
+          slug: s.pathParameters['slug']!,
+          status: s.uri.queryParameters['durum'],
+        ),
+        routes: [
+          GoRoute(
+            path: 'ders/:lessonId',
+            builder: (_, s) => LessonPage(
+              slug: s.pathParameters['slug']!,
+              lessonId: s.pathParameters['lessonId']!,
+            ),
+          ),
+        ],
+      ),
+      GoRoute(path: '/admin', builder: (_, _) => const AdminPage()),
+      GoRoute(
+        path: '/admin/egitim/:id',
+        builder: (_, s) => AdminCoursePage(courseId: s.pathParameters['id']!),
+      ),
       GoRoute(path: '/app/hayatim', builder: (_, _) => const OnboardingPage()),
       GoRoute(
         path: '/app/uyelik',

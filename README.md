@@ -93,6 +93,27 @@ Web, `#` olmayan yollar kullanır (`/uyelik`). Hosting'de tüm yolları `index.h
             → stripe-webhook → profiles.tier = 'cool' → uygulama üyeliği tazeler
 ```
 
+## Eğitim platformu (LMS)
+
+`/egitimler` katalog · `/egitim/:slug` tanıtım + satın alma · `/egitim/:slug/ders/:id` oynatıcı · `/admin` yönetim paneli
+
+- **Satış:** her eğitimin tek seferlik fiyatı vardır (Stripe Checkout, `create-course-checkout`). İsteğe bağlı olarak COOL ya da Premium üyeliğe dahil edilebilir. Ücretsiz eğitim = fiyat 0.
+- **Dersler:** video (MP4/MOV/WebM) ya da PDF. "Önizleme" işaretli dersler satın almadan izlenir.
+- **Koruma:** dosyalar özel `course-media` bucket'ındadır. Oynatıcı 1 saatlik imzalı URL alır; Storage RLS politikası yalnızca erişimi olan kullanıcıya (satın alma / üyelik / önizleme) URL üretir.
+- **İlerleme:** video %90 izlenince ya da "Tamamladım" ile ders tamamlanır; eğitim kartlarında yüzde gösterilir.
+- **Ana sayfa videosu:** `/admin` → "Ana sayfa videosu" ile yüklenir (herkese açık `site` bucket'ı). Video yokken marka kompozisyonu gösterilir.
+
+**Kurulum (Supabase SQL Editor'da):**
+1. `supabase/migrations/20261202000000_lms.sql` dosyasını çalıştır.
+2. Kendini yönetici yap:
+   ```sql
+   update public.profiles set is_admin = true
+   where id = (select id from auth.users where email = 'SENIN@EPOSTAN.com');
+   ```
+3. `supabase functions deploy create-course-checkout` ve `stripe-webhook`'u yeniden deploy et. Stripe webhook olaylarına `charge.refunded` ekle (iade → erişim kaldırılır).
+
+**Dosya boyutu:** Supabase ücretsiz planda dosya başına sınır 50 MB'tır. Uzun eğitim videoları için Pro plana geçip Storage → Settings'ten sınırı artır ve GitHub Variables'a `MAX_UPLOAD_MB` ekle; ya da videoyu 720p/H.264 olarak sıkıştır (10 dakikalık ders ≈ 60–100 MB). Çok sayıda/uzun video için ileride Bunny Stream veya Mux gibi bir video servisine geçmek daha ekonomik ve akıcı olur.
+
 ## Yayın: notdulbutcool.com (GitHub Pages + GoDaddy)
 
 `main` dalına her push'ta `.github/workflows/deploy-web.yml` siteyi derleyip GitHub Pages'e yayınlar. `app/web/CNAME` alan adını tanımlar.
