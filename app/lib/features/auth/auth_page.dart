@@ -88,7 +88,13 @@ class _AuthPageState extends State<AuthPage> {
     } on AuthFailure catch (e) {
       setState(() => _error = e.message);
     } catch (e) {
-      setState(() => _error = 'Bir şeyler ters gitti. Lütfen tekrar dene.');
+      // Ayrıntıyı göster: destek için ekran görüntüsü yeterli olsun.
+      final detail = e.toString();
+      setState(
+        () => _error =
+            'Bir şeyler ters gitti. Lütfen tekrar dene.\n'
+            'Ayrıntı: ${detail.length > 180 ? '${detail.substring(0, 180)}…' : detail}',
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
