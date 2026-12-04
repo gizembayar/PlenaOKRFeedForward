@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Derleme zamanı yapılandırması. Değerler `--dart-define` ile verilir:
 ///
 /// ```
@@ -26,6 +28,15 @@ abstract final class AppConfig {
     'HIDE_PURCHASE_ON_IOS',
     defaultValue: true,
   );
+
+  /// Ana sayfa videosu için yedek adres (yönetim panelinden yükleme tercih edilir).
+  static const heroVideoUrl = String.fromEnvironment('HERO_VIDEO_URL');
+
+  /// Sitedeki statik medya (app/web/media) için tam adres.
+  /// Web'de sitenin kendi kökünden, mobil uygulamada SITE_URL'den yüklenir.
+  static String media(String path) => kIsWeb
+      ? Uri.base.resolve('/media/$path').toString()
+      : '$siteUrl/media/$path';
 
   static bool get isDemo => supabaseUrl.isEmpty || supabaseAnonKey.isEmpty;
 }

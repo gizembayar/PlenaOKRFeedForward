@@ -1,10 +1,16 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/config.dart';
 import '../../core/theme.dart';
 import '../../data/models.dart';
 import '../../widgets/brand.dart';
 import '../../widgets/public_scaffold.dart';
+import '../../services/lms.dart';
+import '../../widgets/hero_video.dart';
+import '../../data/guides.dart';
+import '../lms/course_widgets.dart';
+import '../team/team_section.dart';
 import '../pricing/pricing_table.dart';
 
 /// Web ana sayfası — markanın vitrini.
@@ -29,9 +35,12 @@ class LandingPage extends StatelessWidget {
           ],
         ),
         _Promise(),
+        _GuideCta(),
         _HowItWorks(),
         _Pillars(),
+        _CoursesShowcase(),
         _SampleWeek(),
+        _Team(),
         _CoolAreas(),
         _Manifesto(),
         _Posters(),
@@ -224,7 +233,7 @@ class _Hero extends StatelessWidget {
                 children: [
                   Expanded(flex: 11, child: text),
                   const SizedBox(width: 40),
-                  const Expanded(flex: 9, child: _HeroArt(size: 460)),
+                  const Expanded(flex: 9, child: _HeroMedia(size: 460)),
                 ],
               )
             : Column(
@@ -232,9 +241,31 @@ class _Hero extends StatelessWidget {
                 children: [
                   text,
                   const SizedBox(height: 40),
-                  const Center(child: _HeroArt(size: 320)),
+                  const Center(child: _HeroMedia(size: 320)),
                 ],
               ),
+      ),
+    );
+  }
+}
+
+/// Ana sayfa videosu; yüklenemezse marka kompozisyonu.
+class _HeroMedia extends StatelessWidget {
+  const _HeroMedia({required this.size});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final lms = context.lms;
+    final art = _HeroArt(size: size);
+    return Center(
+      child: HeroVideo(
+        url: lms.heroVideoUrl,
+        poster: lms.hasCustomHeroVideo
+            ? null
+            : AppConfig.media('gizem-tanitim-poster.jpg'),
+        fallback: art,
+        width: size * 0.82,
       ),
     );
   }
@@ -569,6 +600,142 @@ class _Pillars extends StatelessWidget {
                   ),
                 ),
             ]),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Ücretsiz rehber ────────────────────────────────────────────────────────
+
+class _GuideCta extends StatelessWidget {
+  const _GuideCta();
+
+  @override
+  Widget build(BuildContext context) {
+    final g = guides.first;
+    final wide = MediaQuery.sizeOf(context).width >= 900;
+    final cover = Transform.rotate(
+      angle: -0.04,
+      child: Container(
+        width: wide ? 230 : 170,
+        decoration: const BoxDecoration(
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x40202020),
+              blurRadius: 30,
+              offset: Offset(0, 14),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: Image.network(
+            AppConfig.media(g.cover),
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => AspectRatio(
+              aspectRatio: 550 / 978,
+              child: Container(color: Brand.kobalt),
+            ),
+          ),
+        ),
+      ),
+    );
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'ÜCRETSİZ REHBER',
+          style: BrandText.label(color: Brand.mercan, size: 13),
+        ),
+        const SizedBox(height: 12),
+        Text(g.title, style: BrandText.logo(size: wide ? 46 : 32)),
+        const SizedBox(height: 10),
+        Text(
+          'Kendinle 7 randevu. Her biri 5–10 dakika — bir çay demlenene kadar. '
+          'Adını ve e-postanı bırak, davetiyen hemen açılsın.',
+          style: BrandText.body(size: 17, color: Brand.metin2),
+        ),
+        const SizedBox(height: 22),
+        FilledButton.icon(
+          onPressed: () => context.go('/rehber/${g.slug}'),
+          icon: const Icon(Icons.mail_outline),
+          label: const Text('Davetiyemi al'),
+        ),
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: 96),
+      child: MaxWidth(
+        child: Container(
+          padding: EdgeInsets.all(wide ? 48 : 28),
+          decoration: BoxDecoration(
+            color: Brand.limonSoft,
+            borderRadius: BorderRadius.circular(32),
+          ),
+          child: wide
+              ? Row(
+                  children: [
+                    cover,
+                    const SizedBox(width: 56),
+                    Expanded(child: text),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(child: cover),
+                    const SizedBox(height: 28),
+                    text,
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Biz kimiz ──────────────────────────────────────────────────────────────
+
+class _Team extends StatelessWidget {
+  const _Team();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    key: ValueKey('biz-kimiz'),
+    padding: EdgeInsets.only(top: 104),
+    child: TeamSection(),
+  );
+}
+
+// ── Eğitimler vitrini ──────────────────────────────────────────────────────
+
+class _CoursesShowcase extends StatelessWidget {
+  const _CoursesShowcase();
+
+  @override
+  Widget build(BuildContext context) {
+    final courses = context.lms.publishedCourses.take(3).toList();
+    if (courses.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 104),
+      child: MaxWidth(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const _SectionHead(
+              eyebrow: 'Eğitimler',
+              title: 'Kendi hızında,\nkendi evinde.',
+              lead: 'Kısa videolar ve uygulamalı PDF kitapçıklar. Bir kez al, ömür boyu izle.',
+            ),
+            const SizedBox(height: 40),
+            CourseGrid(courses),
+            const SizedBox(height: 28),
+            OutlinedButton(
+              onPressed: () => context.go('/egitimler'),
+              child: const Text('Tüm eğitimleri gör'),
+            ),
           ],
         ),
       ),

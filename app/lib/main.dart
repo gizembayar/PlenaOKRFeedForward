@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/router.dart';
 import 'core/theme.dart';
 import 'services/backend.dart';
+import 'services/lms.dart';
 import 'services/session.dart';
 
 Future<void> main() async {
@@ -25,10 +26,12 @@ class NotDulButCoolApp extends StatefulWidget {
 
 class _NotDulButCoolAppState extends State<NotDulButCoolApp> {
   late final GoRouter _router = buildRouter(widget.session);
+  late final Lms _lms = Lms(widget.session);
 
   @override
   void dispose() {
     _router.dispose();
+    _lms.dispose();
     widget.session.dispose();
     super.dispose();
   }
@@ -36,14 +39,17 @@ class _NotDulButCoolAppState extends State<NotDulButCoolApp> {
   @override
   Widget build(BuildContext context) => SessionScope(
     session: widget.session,
-    child: MaterialApp.router(
-      title: 'NOT DUL, BUT COOL.',
-      debugShowCheckedModeBanner: false,
-      theme: buildTheme(),
-      routerConfig: _router,
-      locale: const Locale('tr', 'TR'),
-      supportedLocales: const [Locale('tr', 'TR')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    child: LmsScope(
+      lms: _lms,
+      child: MaterialApp.router(
+        title: 'NOT DUL, BUT COOL.',
+        debugShowCheckedModeBanner: false,
+        theme: buildTheme(),
+        routerConfig: _router,
+        locale: const Locale('tr', 'TR'),
+        supportedLocales: const [Locale('tr', 'TR')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      ),
     ),
   );
 }

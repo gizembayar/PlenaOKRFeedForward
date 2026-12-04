@@ -8,10 +8,19 @@ import '../../widgets/brand.dart';
 
 /// Giriş ve kayıt — web ve mobilde aynı ekran.
 class AuthPage extends StatefulWidget {
-  const AuthPage({super.key, required this.signUp, this.plan, this.period});
+  const AuthPage({
+    super.key,
+    required this.signUp,
+    this.plan,
+    this.period,
+    this.next,
+  });
   final bool signUp;
   final String? plan;
   final String? period;
+
+  /// Girişten sonra dönülecek site içi yol (ör. /egitim/kariyere-donus).
+  final String? next;
 
   @override
   State<AuthPage> createState() => _AuthPageState();
@@ -26,6 +35,7 @@ class _AuthPageState extends State<AuthPage> {
   bool _obscure = true;
   bool _consent = false;
   String? _error;
+  String? _notice;
 
   @override
   void dispose() {
@@ -36,6 +46,8 @@ class _AuthPageState extends State<AuthPage> {
   }
 
   String get _afterAuth {
+    final n = widget.next;
+    if (n != null && n.startsWith('/') && !n.startsWith('//')) return n;
     final p = widget.plan;
     if (p != null && p != 'free') {
       return '/app/uyelik?plan=$p&donem=${widget.period ?? 'yearly'}';
@@ -54,6 +66,7 @@ class _AuthPageState extends State<AuthPage> {
     setState(() {
       _busy = true;
       _error = null;
+      _notice = null;
     });
     final backend = context.sessionRead.backend;
     try {
@@ -70,6 +83,8 @@ class _AuthPageState extends State<AuthPage> {
         );
       }
       if (mounted) context.go(_afterAuth);
+    } on AuthNotice catch (n) {
+      setState(() => _notice = n.message);
     } on AuthFailure catch (e) {
       setState(() => _error = e.message);
     } catch (e) {
@@ -245,6 +260,31 @@ class _AuthPageState extends State<AuthPage> {
                       child: const Text('Şifremi unuttum'),
                     ),
                   ),
+                if (_notice != null)
+                  Container(
+                    margin: const EdgeInsets.only(top: 12),
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Brand.limonSoft,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.mark_email_read_outlined,
+                          color: Brand.kobalt,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            _notice!,
+                            style: BrandText.body(size: 15),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 if (_error != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
@@ -269,7 +309,9 @@ class _AuthPageState extends State<AuthPage> {
                 const SizedBox(height: 16),
                 TextButton(
                   onPressed: () {
-                    final q = widget.plan == null
+                    final q = widget.next != null
+                        ? '?sonra=${Uri.encodeComponent(widget.next!)}'
+                        : widget.plan == null
                         ? ''
                         : '?plan=${widget.plan}&donem=${widget.period ?? 'yearly'}';
                     context.go(widget.signUp ? '/giris$q' : '/kayit$q');

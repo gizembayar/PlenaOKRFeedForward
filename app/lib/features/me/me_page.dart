@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme.dart';
 import '../../data/catalog.dart';
 import '../../data/models.dart';
+import '../../services/lms.dart';
 import '../../widgets/brand.dart';
+import '../lms/course_widgets.dart';
 import '../shell/app_shell.dart';
 
 /// "Kendim" — nefes, mindfulness, eğitimler, spor ve beslenme.
@@ -71,7 +73,18 @@ class MePage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const SizedBox(height: 16),
-                      for (final i in items) ContentTile(i),
+                      if (title == 'Eğitimler') ...[
+                        if (context.lms.myCourses.isNotEmpty) ...[
+                          Text('EĞİTİMLERİM', style: BrandText.label()),
+                          const SizedBox(height: 12),
+                          CourseGrid(context.lms.myCourses, maxCols: 2),
+                          const SizedBox(height: 28),
+                          Text('TÜM EĞİTİMLER', style: BrandText.label()),
+                          const SizedBox(height: 12),
+                        ],
+                        CourseGrid(context.lms.publishedCourses, maxCols: 2),
+                      ] else
+                        for (final i in items) ContentTile(i),
                       if (title.startsWith('COOL SPORT') || title == 'Beslenme')
                         Container(
                           margin: const EdgeInsets.only(top: 8),

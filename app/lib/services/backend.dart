@@ -69,6 +69,14 @@ abstract class Backend {
   Future<void> refreshMembership();
 }
 
+/// Hata değil, kullanıcıya gösterilecek olumlu bilgi (ör. "e-postanı kontrol et").
+class AuthNotice implements Exception {
+  AuthNotice(this.message);
+  final String message;
+  @override
+  String toString() => message;
+}
+
 class AuthFailure implements Exception {
   AuthFailure(this.message);
   final String message;
@@ -113,7 +121,9 @@ class SupabaseBackend implements Backend {
     if (u == null) return _set(null);
     final row = await _client
         .from('profiles')
-        .select('display_name, tier, life_profile, saved_ids, done_ids')
+        .select(
+          'display_name, tier, is_admin, life_profile, saved_ids, done_ids',
+        )
         .eq('id', u.id)
         .maybeSingle();
     _set(
@@ -125,6 +135,7 @@ class SupabaseBackend implements Backend {
               row?['display_name'] as String? ??
               u.userMetadata?['display_name'] as String?,
           tier: Tier.fromId(row?['tier'] as String?),
+          isAdmin: row?['is_admin'] as bool? ?? false,
         ),
         life: LifeProfile.fromJson(
           row?['life_profile'] as Map<String, dynamic>?,
@@ -181,8 +192,9 @@ class SupabaseBackend implements Backend {
       emailRedirectTo: '${AppConfig.siteUrl}/app/bugun',
     );
     if (res.session == null) {
-      throw AuthFailure(
-        'Hesabın oluşturuldu. Onay bağlantısı için e-postanı kontrol et.',
+      throw AuthNotice(
+        'Hesabın oluşturuldu! Onay bağlantısı için e-postanı kontrol et; '
+        'bağlantıya tıkladıktan sonra giriş yapabilirsin.',
       );
     }
     await _load();

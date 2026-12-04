@@ -11,9 +11,9 @@ class PublicScaffold extends StatelessWidget {
   final List<Widget> children;
 
   static const links = [
-    ('Keşfet', '/#kesfet'),
-    ('COOL SPORT', '/#sport'),
-    ('Eğitimler', '/#egitimler'),
+    ('Biz kimiz', '/biz-kimiz'),
+    ('Eğitimler', '/egitimler'),
+    ('Ücretsiz rehber', '/rehber/kendime-bir-hayat-borcluyum'),
     ('Üyelik', '/uyelik'),
   ];
 
