@@ -3,6 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/admin/admin_course_page.dart';
+import '../features/admin/admin_leads_page.dart';
+import '../features/guide/guide_page.dart';
+import '../features/team/team_section.dart';
 import '../features/admin/admin_page.dart';
 import '../features/auth/auth_page.dart';
 import '../features/lms/catalog_page.dart';
@@ -113,7 +116,20 @@ GoRouter buildRouter(Session session) {
           ),
         ],
       ),
+      GoRoute(path: '/biz-kimiz', builder: (_, _) => const TeamPage()),
+      GoRoute(
+        path: '/rehber',
+        redirect: (_, _) => '/rehber/kendime-bir-hayat-borcluyum',
+      ),
+      GoRoute(
+        path: '/rehber/:slug',
+        builder: (_, s) => GuidePage(slug: s.pathParameters['slug']!),
+      ),
       GoRoute(path: '/admin', builder: (_, _) => const AdminPage()),
+      GoRoute(
+        path: '/admin/talepler',
+        builder: (_, _) => const AdminLeadsPage(),
+      ),
       GoRoute(
         path: '/admin/egitim/:id',
         builder: (_, s) => AdminCoursePage(courseId: s.pathParameters['id']!),

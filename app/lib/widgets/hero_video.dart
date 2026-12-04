@@ -13,10 +13,16 @@ class HeroVideo extends StatefulWidget {
     required this.url,
     required this.fallback,
     this.width = 420,
+    this.poster,
+    this.maxHeight = 620,
   });
   final String url;
   final Widget fallback;
   final double width;
+
+  /// Video yüklenirken gösterilen ilk kare (dikey 9:16 kabul edilir).
+  final String? poster;
+  final double maxHeight;
 
   @override
   State<HeroVideo> createState() => _HeroVideoState();
@@ -91,10 +97,13 @@ class _HeroVideoState extends State<HeroVideo> {
   Widget build(BuildContext context) {
     final c = _c;
     if (_failed) return widget.fallback;
-    final w = widget.width;
     final ratio = (c == null || c.value.aspectRatio == 0)
-        ? 4 / 5
-        : c.value.aspectRatio.clamp(0.56, 1.0);
+        ? (widget.poster != null ? 464 / 832 : 4 / 5)
+        : c.value.aspectRatio.clamp(0.56, 1.0).toDouble();
+    // Dikey videolar ekranı taşmasın: yükseklik sınırı.
+    final w = widget.width < widget.maxHeight * ratio
+        ? widget.width
+        : widget.maxHeight * ratio;
     return SizedBox(
       width: w + 40,
       child: Stack(
@@ -131,11 +140,17 @@ class _HeroVideoState extends State<HeroVideo> {
                     child: c == null
                         ? Container(
                             color: Brand.kobalt,
-                            child: const Center(
-                              child: CircularProgressIndicator(
-                                color: Brand.limon,
-                              ),
-                            ),
+                            child: widget.poster != null
+                                ? Image.network(
+                                    widget.poster!,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, _, _) => const SizedBox(),
+                                  )
+                                : const Center(
+                                    child: CircularProgressIndicator(
+                                      color: Brand.limon,
+                                    ),
+                                  ),
                           )
                         : Stack(
                             fit: StackFit.expand,

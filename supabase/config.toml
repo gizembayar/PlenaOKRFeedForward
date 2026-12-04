@@ -13,3 +13,6 @@ verify_jwt = true
 
 [functions.create-course-checkout]
 verify_jwt = true
+
+[functions.request-guide]
+verify_jwt = false   # ziyaretçiler giriş yapmadan kullanır

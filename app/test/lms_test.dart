@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:notdulbutcool/data/guides.dart';
 import 'package:notdulbutcool/data/lms.dart';
 import 'package:notdulbutcool/data/models.dart';
 import 'package:notdulbutcool/services/lms.dart';
@@ -59,5 +60,28 @@ void main() {
       ).hasMatch(id),
       isTrue,
     );
+  });
+
+  test('e-posta doğrulama', () {
+    expect(isValidEmail('ayse@example.com'), isTrue);
+    expect(isValidEmail(' ayse.k@alan.com.tr '), isTrue);
+    expect(isValidEmail('ayse@'), isFalse);
+    expect(isValidEmail('ayse example.com'), isFalse);
+  });
+
+  test('CSV Excel için BOM, noktalı virgül ve kaçış kullanır', () {
+    final csv = leadsToCsv([
+      Lead(
+        firstName: 'Ayşe "Ay"',
+        lastName: 'Kaya',
+        email: 'ayse@example.com',
+        guideSlug: 'kendime-bir-hayat-borcluyum',
+        createdAt: DateTime(2026, 12, 4, 9, 5),
+        marketingConsent: true,
+      ),
+    ]);
+    expect(csv.startsWith('﻿"Ad";"Soyad";"E-posta"'), isTrue);
+    expect(csv, contains('"Ayşe ""Ay""";"Kaya";"ayse@example.com"'));
+    expect(csv, contains('"04.12.2026 09:05";"Evet";"1"'));
   });
 }

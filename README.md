@@ -114,6 +114,25 @@ Web, `#` olmayan yollar kullanır (`/uyelik`). Hosting'de tüm yolları `index.h
 
 **Dosya boyutu:** Supabase ücretsiz planda dosya başına sınır 50 MB'tır. Uzun eğitim videoları için Pro plana geçip Storage → Settings'ten sınırı artır ve GitHub Variables'a `MAX_UPLOAD_MB` ekle; ya da videoyu 720p/H.264 olarak sıkıştır (10 dakikalık ders ≈ 60–100 MB). Çok sayıda/uzun video için ileride Bunny Stream veya Mux gibi bir video servisine geçmek daha ekonomik ve akıcı olur.
 
+## Ücretsiz rehber ve e-posta listesi
+
+`/rehber/kendime-bir-hayat-borcluyum` — ziyaretçi ad, soyad, e-posta ve KVKK onayı bırakır; PDF açılır. İsteğe bağlı ikinci kutu ticari e-posta izni içindir (6563 sayılı Kanun / İYS).
+
+- `request-guide` fonksiyonu talebi `leads` tablosuna yazar ve PDF için **24 saatlik** imzalı bağlantı döner. PDF özel `guides` bucket'ındadır; doğrudan bağlantı paylaşılamaz.
+- Aynı e-posta tekrar isterse kayıt güncellenir, `request_count` artar. Gizli bir bot tuzağı alanı vardır.
+- **Talepler:** `/admin/talepler` → liste, arama, "E-postaları kopyala", **Excel/CSV indir** (Türkçe Excel için `;` ve UTF-8 BOM).
+- Yeni rehber eklemek: `app/lib/data/guides.dart`'a bir kayıt + `guides` tablosuna aynı `slug` ile satır + panelden PDF yükleme.
+
+**Kurulum:**
+1. SQL Editor'da `supabase/migrations/20261204000000_guides_leads.sql` dosyasını çalıştır.
+2. `supabase functions deploy request-guide --no-verify-jwt`
+3. `/admin/talepler` → "PDF yükle" ile rehber PDF'ini yükle. PDF yüklenene kadar form "rehber çok yakında" der.
+
+## Biz kimiz ve ana sayfa videosu
+
+- Ekip bilgileri: `app/lib/data/team.dart`; görseller: `app/web/media/ekip/`. `/biz-kimiz` sayfası ve ana sayfada bölüm.
+- Ana sayfa videosu varsayılan olarak `app/web/media/gizem-tanitim.mp4` (ilk kare: `gizem-tanitim-poster.jpg`). Panelden yeni video yüklenirse onun yerine geçer.
+
 ## Yayın: notdulbutcool.com (GitHub Pages + GoDaddy)
 
 `main` dalına her push'ta `.github/workflows/deploy-web.yml` siteyi derleyip GitHub Pages'e yayınlar. `app/web/CNAME` alan adını tanımlar.

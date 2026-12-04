@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../core/config.dart';
+import '../data/guides.dart';
 import '../data/lms.dart';
 import '../data/models.dart';
 import 'backend.dart';
@@ -32,10 +33,16 @@ class Lms extends ChangeNotifier {
   String? _error;
   String? _heroVideoUrl;
 
-  /// Ana sayfa videosu: yönetim panelinden yüklenen ya da derlemede verilen adres.
-  String? get heroVideoUrl =>
+  /// Ana sayfa videosu. Öncelik: panelden yüklenen → HERO_VIDEO_URL →
+  /// sitede gelen tanıtım videosu (app/web/media/gizem-tanitim.mp4).
+  String get heroVideoUrl =>
       _heroVideoUrl ??
-      (AppConfig.heroVideoUrl.isEmpty ? null : AppConfig.heroVideoUrl);
+      (AppConfig.heroVideoUrl.isEmpty
+          ? AppConfig.media('gizem-tanitim.mp4')
+          : AppConfig.heroVideoUrl);
+
+  /// Panelden özel bir video yüklendi mi?
+  bool get hasCustomHeroVideo => _heroVideoUrl != null;
 
   List<Course> get courses => _courses;
   List<Course> get publishedCourses =>
@@ -354,6 +361,118 @@ class Lms extends ChangeNotifier {
           ),
         );
     return _db.storage.from('course-covers').getPublicUrl(path);
+  }
+
+  // ── Ücretsiz rehberler (ad, soyad, e-posta karşılığı) ───────────────────
+
+  final List<Lead> _demoLeads = [];
+
+  /// Talebi kaydeder ve PDF'in geçici (24 saatlik) bağlantısını döner.
+  /// Demo modda talep yalnızca bu oturumda tutulur ve null döner.
+  Future<Uri?> requestGuide({
+    required String slug,
+    required String firstName,
+    required String lastName,
+    required String email,
+    required bool marketingConsent,
+    String honeypot = '',
+  }) async {
+    if (isDemo) {
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      _demoLeads.insert(
+        0,
+        Lead(
+          firstName: firstName,
+          lastName: lastName,
+          email: email,
+          guideSlug: slug,
+          createdAt: DateTime.now(),
+          marketingConsent: marketingConsent,
+        ),
+      );
+      notifyListeners();
+      return null;
+    }
+    try {
+      final res = await _db.functions.invoke(
+        'request-guide',
+        body: {
+          'slug': slug,
+          'first_name': firstName,
+          'last_name': lastName,
+          'email': email,
+          'kvkk_consent': true,
+          'marketing_consent': marketingConsent,
+          'website': honeypot,
+        },
+      );
+      return Uri.parse((res.data as Map)['url'] as String);
+    } on sb.FunctionException catch (e) {
+      final code = (e.details is Map) ? (e.details as Map)['error'] : null;
+      throw AuthFailure(switch (code) {
+        'invalid_email' => 'Geçerli bir e-posta adresi gir.',
+        'guide_not_ready' =>
+          'Rehber çok yakında burada. Biraz sonra tekrar dene.',
+        'too_many_requests' =>
+          'Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar dene.',
+        _ => 'Şu an gönderemedik. Lütfen birazdan tekrar dene.',
+      });
+    }
+  }
+
+  /// Yönetim paneli: rehber talepleri (en yeni önce).
+  Future<List<Lead>> listLeads() async {
+    if (isDemo) return List.unmodifiable(_demoLeads);
+    final rows = await _db
+        .from('leads')
+        .select(
+          'first_name, last_name, email, guide_slug, created_at, marketing_consent, request_count',
+        )
+        .order('created_at', ascending: false)
+        .limit(5000);
+    return rows.map(Lead.fromJson).toList();
+  }
+
+  /// Rehber PDF'i yüklü mü? (yönetim paneli)
+  Future<bool> guideHasFile(String slug) async {
+    if (isDemo) return false;
+    final row = await _db
+        .from('guides')
+        .select('storage_path')
+        .eq('slug', slug)
+        .maybeSingle();
+    final p = row?['storage_path'] as String?;
+    return p != null && p.isNotEmpty;
+  }
+
+  /// Rehber PDF'ini özel `guides` bucket'ına yükler.
+  Future<void> uploadGuidePdf(
+    String slug, {
+    required Uint8List bytes,
+    required String title,
+  }) async {
+    if (isDemo) {
+      throw AuthFailure(
+        'Demo modda dosya yüklenmez. Supabase bağlandığında çalışır.',
+      );
+    }
+    final path = '$slug/${DateTime.now().millisecondsSinceEpoch}.pdf';
+    await _db.storage
+        .from('guides')
+        .uploadBinary(
+          path,
+          bytes,
+          fileOptions: const sb.FileOptions(
+            contentType: 'application/pdf',
+            upsert: true,
+          ),
+        );
+    await _db.from('guides').upsert({
+      'slug': slug,
+      'title': title,
+      'storage_path': path,
+      'active': true,
+    });
   }
 
   /// Ana sayfa videosunu herkese açık `site` bucket'ına yükler.

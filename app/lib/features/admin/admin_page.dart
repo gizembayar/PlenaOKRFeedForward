@@ -107,6 +107,38 @@ class AdminPage extends StatelessWidget {
                       style: BrandText.body(size: 14),
                     ),
                   ),
+                const SectionLabel('Ücretsiz rehber'),
+                CoolCard(
+                  color: Brand.limon,
+                  border: false,
+                  onTap: () => context.push('/admin/talepler'),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.mark_email_unread_outlined,
+                        color: Brand.kobalt,
+                        size: 30,
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Rehber talepleri ve e-posta listesi',
+                              style: BrandText.heading(size: 17),
+                            ),
+                            Text(
+                              'Ad, soyad ve e-postalar · Excel/CSV indir · rehber PDF’ini yükle',
+                              style: BrandText.body(size: 14),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right, color: Brand.kobalt),
+                    ],
+                  ),
+                ),
                 const SectionLabel('Ana sayfa videosu'),
                 const _HeroVideoCard(),
                 SectionLabel('Eğitimler (${lms.courses.length})'),
@@ -216,7 +248,8 @@ class _HeroVideoCardState extends State<_HeroVideoCard> {
 
   @override
   Widget build(BuildContext context) {
-    final url = context.lms.heroVideoUrl;
+    final custom = context.lms.hasCustomHeroVideo;
+    final url = custom ? context.lms.heroVideoUrl : null;
     return CoolCard(
       color: Brand.beyaz,
       child: Column(
@@ -224,7 +257,7 @@ class _HeroVideoCardState extends State<_HeroVideoCard> {
         children: [
           Text(
             url == null
-                ? 'Henüz video yok — ana sayfada görsel kompozisyon gösteriliyor.'
+                ? 'Şu an sitedeki tanıtım videosu (Gizem) oynuyor. Yeni video yüklersen onun yerine geçer.'
                 : 'Video yayında.',
             style: BrandText.body(),
           ),
