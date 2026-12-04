@@ -1,5 +1,5 @@
 # Web sitesini derleyip GitHub Pages'e yayınlar → https://notdulbutcool.com
-# Supabase bağlantısı için Settings → Secrets and variables → Actions → Variables:
+# Supabase bağlantısı için Settings → Secrets and variables → Actions → Variables (ya da Secrets):
 #   SUPABASE_URL, SUPABASE_ANON_KEY  (boş bırakılırsa site demo modda yayınlanır)
 name: Web'i yayınla
 
@@ -36,12 +36,26 @@ jobs:
       - run: flutter analyze
       - run: flutter test
 
+      - name: Supabase ayarlarını kontrol et
+        env:
+          SB_URL: ${{ vars.SUPABASE_URL || secrets.SUPABASE_URL }}
+          SB_KEY: ${{ vars.SUPABASE_ANON_KEY || secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SB_URL" ] || [ -z "$SB_KEY" ]; then
+            echo "::warning::SUPABASE_URL veya SUPABASE_ANON_KEY bulunamadı — site DEMO modda yayınlanacak."
+          else
+            case "$SB_URL" in
+              https://*.supabase.co) echo "Supabase ayarları bulundu.";;
+              *) echo "::warning::SUPABASE_URL 'https://xxxx.supabase.co' biçiminde değil — kontrol et.";;
+            esac
+          fi
+
       - name: Derle
         run: >
           flutter build web --release
           --dart-define=SITE_URL=https://notdulbutcool.com
-          --dart-define=SUPABASE_URL=${{ vars.SUPABASE_URL }}
-          --dart-define=SUPABASE_ANON_KEY=${{ vars.SUPABASE_ANON_KEY }}
+          --dart-define=SUPABASE_URL=${{ vars.SUPABASE_URL || secrets.SUPABASE_URL }}
+          --dart-define=SUPABASE_ANON_KEY=${{ vars.SUPABASE_ANON_KEY || secrets.SUPABASE_ANON_KEY }}
           --dart-define=HERO_VIDEO_URL=${{ vars.HERO_VIDEO_URL }}
           --dart-define=MAX_UPLOAD_MB=${{ vars.MAX_UPLOAD_MB || 50 }}
 
