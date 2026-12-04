@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
@@ -101,6 +103,9 @@ class SupabaseBackend implements Backend {
   }
 
   final _client = sb.Supabase.instance.client;
+
+  /// Son profil okuma hatası (tanı için; yönetim ekranlarında gösterilir).
+  String? lastProfileError;
   final _controller = StreamController<MemberData?>.broadcast();
   MemberData? _current;
 
@@ -119,13 +124,20 @@ class SupabaseBackend implements Backend {
   Future<void> _load() async {
     final u = _client.auth.currentUser;
     if (u == null) return _set(null);
-    final row = await _client
-        .from('profiles')
-        .select(
-          'display_name, tier, is_admin, life_profile, saved_ids, done_ids',
-        )
-        .eq('id', u.id)
-        .maybeSingle();
+    Map<String, dynamic>? row;
+    try {
+      row = await _client
+          .from('profiles')
+          .select(
+            'display_name, tier, is_admin, life_profile, saved_ids, done_ids',
+          )
+          .eq('id', u.id)
+          .maybeSingle();
+    } on sb.PostgrestException catch (e) {
+      // Profil okunamasa da oturum açık kalsın; sebebi görünür olsun.
+      lastProfileError = 'Profil okunamadı (${e.code ?? '-'}): ${e.message}';
+      debugPrint(lastProfileError);
+    }
     _set(
       MemberData(
         user: AppUser(
@@ -156,6 +168,8 @@ class SupabaseBackend implements Backend {
       throw AuthFailure(_tr(e.message));
     } on sb.FunctionException catch (e) {
       throw AuthFailure('Ödeme servisine ulaşılamadı (${e.status}).');
+    } on sb.PostgrestException catch (e) {
+      throw AuthFailure('Veritabanı hatası (${e.code ?? '-'}): ${e.message}');
     }
   }
 

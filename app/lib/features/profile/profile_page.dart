@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme.dart';
 import '../../data/models.dart';
+import '../../services/backend.dart';
 import '../../services/billing.dart';
 import '../../services/session.dart';
 import '../../widgets/brand.dart';
@@ -124,6 +125,20 @@ class ProfilePage extends StatelessWidget {
             ),
           ),
         ],
+        if (s.backend is SupabaseBackend &&
+            (s.backend as SupabaseBackend).lastProfileError != null)
+          Container(
+            margin: const EdgeInsets.only(top: 20),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Brand.mercanSoft,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Text(
+              (s.backend as SupabaseBackend).lastProfileError!,
+              style: BrandText.body(size: 13),
+            ),
+          ),
         const SectionLabel('Kontrol sende'),
         ListTile(
           contentPadding: EdgeInsets.zero,
