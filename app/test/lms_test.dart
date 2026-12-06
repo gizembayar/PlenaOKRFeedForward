@@ -84,4 +84,27 @@ void main() {
     expect(csv, contains('"Ayşe ""Ay""";"Kaya";"ayse@example.com"'));
     expect(csv, contains('"04.12.2026 09:05";"Evet";"1"'));
   });
+
+  test('rehber hata mesajları sebebi gösterir', () {
+    expect(
+      guideErrorMessage(400, {'error': 'invalid_email'}),
+      contains('Geçerli bir e-posta'),
+    );
+    expect(
+      guideErrorMessage(404, null),
+      contains('request-guide fonksiyonu bulunamadı'),
+    );
+    expect(guideErrorMessage(401, null), contains('Verify JWT'));
+    expect(
+      guideErrorMessage(503, {'error': 'guide_not_ready'}),
+      contains('çok yakında'),
+    );
+    expect(
+      guideErrorMessage(500, {
+        'error': 'db_error',
+        'detail': 'permission denied for table guides',
+      }),
+      contains('permission denied for table guides'),
+    );
+  });
 }
