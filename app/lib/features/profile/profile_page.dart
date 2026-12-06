@@ -7,6 +7,7 @@ import '../../services/backend.dart';
 import '../../services/billing.dart';
 import '../../services/session.dart';
 import '../../widgets/brand.dart';
+import '../legal/kvkk_page.dart';
 import '../shell/app_shell.dart';
 
 class ProfilePage extends StatelessWidget {
@@ -145,24 +146,9 @@ class ProfilePage extends StatelessWidget {
           leading: const Icon(Icons.shield_outlined, color: Brand.kobalt),
           title: const Text('Gizlilik ve verilerim'),
           subtitle: const Text(
-            'Çocuk bilgisi, bütçe ve takvim tercihe bağlıdır.',
+            'KVKK aydınlatma metni: hangi verileri neden tuttuğumuz ve hakların.',
           ),
-          onTap: () => showDialog<void>(
-            context: context,
-            builder: (c) => AlertDialog(
-              title: const Text('Verilerim'),
-              content: const Text(
-                'Yalnızca ilgi alanların, zaman ve bütçe tercihlerin saklanır. '
-                'Hesabını ve tüm verilerini silmek için destek@notdulbutcool.com adresine yazabilirsin.',
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(c),
-                  child: const Text('Tamam'),
-                ),
-              ],
-            ),
-          ),
+          onTap: () => showKvkk(context),
         ),
         ListTile(
           contentPadding: EdgeInsets.zero,

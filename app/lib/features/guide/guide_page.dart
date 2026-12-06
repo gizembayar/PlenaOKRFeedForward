@@ -7,7 +7,9 @@ import '../../core/theme.dart';
 import '../../data/guides.dart';
 import '../../services/backend.dart';
 import '../../services/lms.dart';
+import '../../data/legal.dart';
 import '../../widgets/brand.dart';
+import '../legal/kvkk_page.dart';
 import '../../widgets/public_scaffold.dart';
 
 /// /rehber/:slug — ücretsiz rehber: ad, soyad, e-posta → PDF.
@@ -332,14 +334,14 @@ class _GuideFormState extends State<GuideForm> {
                   style: BrandText.body(size: 13),
                 ),
               ),
+              const KvkkLink(),
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
                 controlAffinity: ListTileControlAffinity.leading,
                 value: _marketing,
                 onChanged: (v) => setState(() => _marketing = v ?? false),
                 title: Text(
-                  'Yeni rehberler, etkinlikler ve buluşmalardan e-posta ile haberdar olmak '
-                  'istiyorum. (İsteğe bağlı)',
+                  '$marketingConsentText (İsteğe bağlı)',
                   style: BrandText.body(size: 13),
                 ),
               ),
