@@ -24,11 +24,15 @@ Deno.serve(async (req) => {
   if (!EMAIL.test(email)) return json({ error: "invalid_email" }, 400);
   if (body.kvkk_consent !== true) return json({ error: "consent_required" }, 400);
 
-  const { data: guide } = await admin
+  const { data: guide, error: guideError } = await admin
     .from("guides")
     .select("slug, title, storage_path, active")
     .eq("slug", slug)
     .maybeSingle();
+  if (guideError) {
+    console.error(guideError);
+    return json({ error: "db_error", detail: guideError.message }, 500);
+  }
   if (!guide || !guide.active) return json({ error: "guide_not_found" }, 404);
   if (!guide.storage_path) return json({ error: "guide_not_ready" }, 503);
 
@@ -51,7 +55,7 @@ Deno.serve(async (req) => {
     });
     if (error) {
       console.error(error);
-      return json({ error: "save_failed" }, 500);
+      return json({ error: "save_failed", detail: error.message }, 500);
     }
   }
 
@@ -60,7 +64,7 @@ Deno.serve(async (req) => {
     .createSignedUrl(guide.storage_path, 60 * 60 * 24);
   if (signError || !signed) {
     console.error(signError);
-    return json({ error: "link_failed" }, 500);
+    return json({ error: "link_failed", detail: signError?.message }, 500);
   }
   return json({ url: signed.signedUrl });
 });

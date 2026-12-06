@@ -408,15 +408,11 @@ class Lms extends ChangeNotifier {
       );
       return Uri.parse((res.data as Map)['url'] as String);
     } on sb.FunctionException catch (e) {
-      final code = (e.details is Map) ? (e.details as Map)['error'] : null;
-      throw AuthFailure(switch (code) {
-        'invalid_email' => 'Geçerli bir e-posta adresi gir.',
-        'guide_not_ready' =>
-          'Rehber çok yakında burada. Biraz sonra tekrar dene.',
-        'too_many_requests' =>
-          'Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar dene.',
-        _ => 'Şu an gönderemedik. Lütfen birazdan tekrar dene.',
-      });
+      throw AuthFailure(guideErrorMessage(e.status, e.details));
+    } catch (e) {
+      throw AuthFailure(
+        'Şu an gönderemedik. Lütfen birazdan tekrar dene. (Ayrıntı: $e)',
+      );
     }
   }
 
@@ -551,3 +547,31 @@ String formatTry(int v) {
 
 /// Üyelik adı kısaltması (rozetlerde).
 String tierShort(Tier t) => t == Tier.icon ? 'PREMIUM' : t.name;
+
+/// Rehber fonksiyonu hatasını kullanıcıya (ve kurulum yapan yöneticiye)
+/// anlaşılır bir metne çevirir. Sondaki kısa kod, sorunu bulmayı kolaylaştırır.
+String guideErrorMessage(int status, Object? details) {
+  final map = details is Map ? details : null;
+  final code = map?['error'] as String?;
+  final detail = map?['detail'] as String?;
+  final known = switch (code) {
+    'invalid_email' => 'Geçerli bir e-posta adresi gir.',
+    'missing_name' => 'Adını ve soyadını yaz.',
+    'consent_required' => 'Devam etmek için aydınlatma metnini onaylamalısın.',
+    'guide_not_ready' => 'Rehber çok yakında burada. Biraz sonra tekrar dene.',
+    'too_many_requests' =>
+      'Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar dene.',
+    _ => null,
+  };
+  if (known != null) return known;
+  final hint = switch ((status, code)) {
+    (404, null) => 'request-guide fonksiyonu bulunamadı',
+    (401, _) || (403, _) => 'fonksiyonda "Verify JWT" açık',
+    (_, 'guide_not_found') => 'guides tablosunda rehber kaydı yok',
+    (_, 'db_error') => 'veritabanı: ${detail ?? '-'}',
+    (_, 'save_failed') => 'talep kaydedilemedi: ${detail ?? '-'}',
+    (_, 'link_failed') => 'PDF bağlantısı üretilemedi: ${detail ?? '-'}',
+    _ => 'kod ${code ?? status}',
+  };
+  return 'Şu an gönderemedik. Lütfen birazdan tekrar dene. ($hint)';
+}

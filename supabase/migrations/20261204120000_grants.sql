@@ -26,3 +26,9 @@ grant select, delete on public.leads to authenticated;
 grant execute on function public.is_admin() to anon, authenticated;
 grant execute on function public.has_course_access(uuid) to anon, authenticated;
 grant execute on function public.tier_rank(text) to anon, authenticated;
+
+-- Fonksiyonların kullandığı service_role için de (yeni projelerde gerekebilir)
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant execute on all functions in schema public to service_role;
