@@ -5,6 +5,7 @@ import '../../core/theme.dart';
 import '../../services/backend.dart';
 import '../../services/session.dart';
 import '../../widgets/brand.dart';
+import '../legal/kvkk_page.dart';
 
 /// Giriş ve kayıt — web ve mobilde aynı ekran.
 class AuthPage extends StatefulWidget {
@@ -257,7 +258,9 @@ class _AuthPageState extends State<AuthPage> {
                       'KVKK aydınlatma metnini okudum; verilerimin yalnızca bana öneri sunmak için işlenmesini onaylıyorum.',
                       style: BrandText.body(size: 13),
                     ),
-                  )
+                  ),
+                if (widget.signUp)
+                  const KvkkLink()
                 else
                   Align(
                     alignment: Alignment.centerRight,

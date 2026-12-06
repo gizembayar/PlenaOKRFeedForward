@@ -143,17 +143,20 @@ class _Footer extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final t in [
-                'SSS',
-                'İletişim',
-                'Satış koşulları',
-                'Gizlilik (KVKK)',
+              for (final (t, path) in [
+                ('Biz kimiz', '/biz-kimiz'),
+                ('Üyelik ve SSS', '/uyelik'),
+                ('Ücretsiz rehber', '/rehber'),
+                ('Gizlilik (KVKK)', '/kvkk'),
               ])
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Text(
-                    t,
-                    style: BrandText.label(color: Brand.krem, size: 13),
+                InkWell(
+                  onTap: () => context.go(path),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Text(
+                      t,
+                      style: BrandText.label(color: Brand.krem, size: 13),
+                    ),
                   ),
                 ),
             ],
