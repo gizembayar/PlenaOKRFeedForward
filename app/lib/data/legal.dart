@@ -1,9 +1,7 @@
 /// KVKK aydınlatma metni ve ticari elektronik ileti onayı.
 ///
-/// ⚠️ Yayına almadan önce:
-///   1. [DataController] bilgilerini şirketin gerçek bilgileriyle doldurun.
-///   2. Metni bir hukukçuya kontrol ettirin (özellikle yurt dışı aktarım ve
-///      saklama süreleri).
+/// Metnin bir hukukçuya kontrol ettirilmesi önerilir (özellikle yurt dışı
+/// aktarım ve saklama süreleri).
 library;
 
 class DataController {
@@ -20,11 +18,11 @@ class DataController {
   final String? mersis;
 }
 
-/// Veri sorumlusu bilgileri — GERÇEK BİLGİLERLE DEĞİŞTİRİN.
+/// Veri sorumlusu bilgileri.
 const dataController = DataController(
-  title: '[Şirket unvanı]',
-  address: '[Şirket adresi]',
-  email: '[kvkk e-posta adresi]',
+  title: 'NotDulButCool LTD.',
+  address: 'Soyak Sitesi A1 Blok, Göztepe',
+  email: 'info@notdulbutcool.com',
 );
 
 const kvkkUpdated = '6 Aralık 2026';
