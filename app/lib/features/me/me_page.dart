@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme.dart';
 import '../../data/catalog.dart';
+import '../../data/lms.dart';
 import '../../data/models.dart';
 import '../../services/lms.dart';
 import '../../widgets/brand.dart';
@@ -83,7 +84,9 @@ class MePage extends StatelessWidget {
                           const SizedBox(height: 12),
                         ],
                         CourseGrid(context.lms.publishedCourses, maxCols: 2),
-                      ] else
+                      ] else if (_sportCourses(context, title).isNotEmpty)
+                        CourseGrid(_sportCourses(context, title), maxCols: 2)
+                      else
                         for (final i in items) ContentTile(i),
                       if (title.startsWith('COOL SPORT') || title == 'Beslenme')
                         Container(
@@ -106,4 +109,17 @@ class MePage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Hareket ve Beslenme sekmelerinde gerçek eğitimler: COOL SPORT alanındaki
+/// videolu eğitimler hareket, yalnızca PDF'ten oluşanlar beslenme sekmesinde.
+List<Course> _sportCourses(BuildContext context, String tab) {
+  final sport = context.lms.publishedCourses.where(
+    (c) => c.area == CoolArea.sport,
+  );
+  if (tab.startsWith('COOL SPORT')) {
+    return sport.where((c) => c.videoCount > 0).toList();
+  }
+  if (tab == 'Beslenme') return sport.where((c) => c.videoCount == 0).toList();
+  return const [];
 }

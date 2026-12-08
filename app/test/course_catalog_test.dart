@@ -30,4 +30,17 @@ void main() {
       }
     }
   });
+
+  test('Spor ve beslenme rehberleri ücretsiz eğitim olarak var', () {
+    final hareket = demoCourses.singleWhere((c) => c.slug == 'hareket');
+    expect(hareket.isFree, isTrue);
+    expect(hareket.area, CoolArea.sport);
+    expect(hareket.lessons.first.kind.name, 'pdf');
+    expect(hareket.videoCount, 6);
+
+    final beslenme = demoCourses.singleWhere((c) => c.slug == 'pencereyi-bul');
+    expect(beslenme.isFree, isTrue);
+    expect(beslenme.videoCount, 0);
+    expect(beslenme.pdfCount, 1);
+  });
 }

@@ -144,3 +144,70 @@ COURSES += [
    ('İlk defalar listesi', 'Hiç denemediğin deneyimleri seçip takvimine yazmak.'),
    ('Bir yıllık hayat tasarımı', 'Gerçekçi ve ilham veren bir yol haritası çizmek.')], 16),
 ]
+
+# ── Ücretsiz rehberler: Spor ve Beslenme (Gizem Güneşdoğdu) ──────────────
+SITE = 'https://notdulbutcool.com/media/'
+HEALTH = ('Önemli: Spor geçmişi olmayanlar, bilinen bir rahatsızlığı, sakatlığı, ameliyat geçmişi ya da hamilelik '
+          'gibi özel bir durumu olanlar başlamadan önce doktoruna danışmalıdır. Bu seri kişisel deneyime dayanır; '
+          'tıbbi ya da profesyonel antrenörlük tavsiyesi yerine geçmez. Keskin ağrı, baş dönmesi, göğüs ağrısı ya da '
+          'nefes darlığı hissedersen hemen dur.')
+COURSES += [
+ dict(
+  slug='hareket', title='Hareket', cover='egitim/hareket-kapak.jpg',
+  subtitle='Performans değil, keyif · 30–40 dakikalık ev antrenmanı',
+  description=('Yoğun bir hayatın içinde, evde ya da dışarıda, kısa sürede tamamlanan ve gerçekten işe yarayan '
+    'antrenmanlar. Bir mat, iki su şişesi ve kendine ayırdığın yarım saat. Gizem’in 23 yıllık spor deneyiminden '
+    '(CrossFit, HYROX, koşu, fitness) süzülen, beş bölümlük tek akış: ısınma, alt vücut, üst vücut, core ve esneme. '
+    'Vaktin azsa ısınma, tek bir bölüm ve esnemeyle 15–20 dakikada bitirebilirsin.\n\n' + HEALTH),
+  area='sport', price=0, tier=None, published=True, sort=3,
+  instructor='Gizem Güneşdoğdu',
+  outcomes=['Haftada 3 gün, 30–40 dakikalık sürdürülebilir bir antrenman düzeni',
+            'Kademeli yüklenmeyle (progressive overload) her hafta küçük bir adım',
+            'Pahalı ekipman ya da spor salonu olmadan, evinin konforunda',
+            'Gelişimini haftalık takip tablosuyla görmek'],
+  lessons=[
+   ('Hareket rehberi (PDF)',
+    'Serinin yol haritası: bu seri kimden kime, kademeli yüklenmenin mantığı, beş bölümün yapısı, pratik ipuçları '
+    've 8 haftalık gelişim takip tablosu. Yazdırıp buzdolabına asabilirsin.', True, 'pdf'),
+   ('Başlamadan önce · Konfor alanından çıkıyoruz, evimizin konforunda',
+    'Vücut aynı egzersizi hep aynı dirençle yaptığında ona alışır ve gelişim durur. Bu yüzden her hafta küçük ama '
+    'düzenli bir adım atıyoruz: 1) ağırlıksız başla, 2) tekrarı artır, 3) seti artır, 4) ağırlığı artır, '
+    '5) direnci artır, 6) tempoyu yavaşlat. Her basamak, bir öncekini rahat yapabildiğinde gelir.\n\n' + HEALTH, True),
+   ('01 · Ön bilgi ve ısınma (5–7 dk)',
+    'Eklemleri hazırlar, kalp atışını kademeli yükseltir, sakatlanma riskini azaltır. Hiçbir bölüme ısınmadan geçme.\n\n'
+    'Örnek hareketler: boyun, omuz ve kalça çevirmeleri, yerinde yürüyüş, hafif squat.', False),
+   ('02 · Alt vücut (8–10 dk)',
+    'Vücudun en büyük kas grupları. Gün boyu oturmanın etkisini dengeler, metabolizmayı destekler.\n\n'
+    'Örnek hareketler: squat, lunge, kalça köprüsü, calf raise.', False),
+   ('03 · Üst vücut (8–10 dk)',
+    'Göğüs, sırt, omuz ve kollar. Masa başı duruşunu düzeltmeye, omuzları açmaya yardımcı olur.\n\n'
+    'Örnek hareketler: şınav, dambıl row, omuz press, biceps curl. Su şişesi ilk dambılın olabilir.', False),
+   ('04 · Core (5–7 dk)',
+    'Karın ve gövde dengesi. Belin ve sırtın en iyi koruyucusudur, tüm hareketlerin temelidir.\n\n'
+    'Örnek hareketler: plank, dead bug, bisiklet crunch, yan plank. Nefesini tutma: zorlandığın anda nefes ver.', False),
+   ('05 · Esneme (5 dk)',
+    'Soğuma ve esneklik. Kasları gevşetir, ertesi günkü tutukluğu azaltır.\n\n'
+    'Örnek hareketler: bacak arkası, kalça, göğüs ve omuz esnemeleri. Mükemmel antrenman yoktur, yapılan antrenman vardır.', False),
+  ]),
+ dict(
+  slug='pencereyi-bul', title='Pencereyi Bul', cover='egitim/beslenme-kapak.jpg',
+  subtitle='Beslenme rehberi · aralıklı oruç, 7 günlük menü, 17 tarif',
+  description=('Yoğun bir hayatın, iş günlerinin, okul saatlerinin ve sosyal davetlerin arasında bedenini yormadan, '
+    'yemeği hayatının merkezine koymadan nasıl beslenebilirsin? Gizem’in kendi yolculuğu, araştırmaların '
+    'söyledikleri ve hemen deneyebileceğin sakin bir aralıklı oruç düzeni. Yasak liste yok.\n\n'
+    'Önce şunu bil: Bu içerik bir diyetisyen ya da hekim programı değildir. Hamilelik/emzirme, diyabet, yeme '
+    'bozukluğu geçmişi, kronik hastalık ya da aç karnına alınması gereken ilaçlar gibi durumlarda aralıklı oruca '
+    'başlamadan önce hekimine danış.'),
+  area='sport', price=0, tier=None, published=True, sort=4,
+  instructor='Gizem Güneşdoğdu',
+  outcomes=['Takvimine uyan yeme pencereni seçmek (12:12, 14:10 ya da 16:8)',
+            'Kalori saymadan, avuç yöntemiyle porsiyon belirlemek',
+            'Aç kalmadan, ölçülü bir kalori açığı ve yeterli proteinle beslenmek',
+            '7 günlük örnek menü ve 35 dakikanın altında 17 pratik tarif'],
+  lessons=[
+   ('Pencereyi Bul · Beslenme rehberi (PDF, ~20 dk okuma)',
+    'İçinde: Gizem’in hikâyesi, “aralıklı oruç herkes için değil” kontrol listesi, aralıklı oruç nedir ve bilim ne '
+    'diyor, kendi pencereni bulma (12:12 · 14:10 · 16:8), pencereyi açarken ve kapatırken, sağlıklı kalori açığı, '
+    'avuç yöntemi, zamanı olmayanlar için beş pratik, 7 günlük örnek menü ve 17 tarif.', True, 'pdf'),
+  ]),
+]
