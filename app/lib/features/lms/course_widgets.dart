@@ -89,11 +89,11 @@ class AccessChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final lms = context.lms;
     final (text, bg, fg) = lms.isPurchased(course)
-        ? ('SENİN', Brand.kobalt, Brand.krem)
-        : lms.hasAccess(course)
-        ? ('ERİŞİMİN VAR', Brand.kobalt, Brand.krem)
+        ? ('SENİN', Brand.limon, Brand.kobalt)
         : course.isFree
         ? ('ÜCRETSİZ', Brand.limon, Brand.kobalt)
+        : lms.hasAccess(course)
+        ? ('ÜYELİĞİNE DAHİL', Brand.limon, Brand.kobalt)
         : (formatTry(course.priceTry), Brand.beyaz, Brand.kobalt);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),

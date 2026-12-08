@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../core/config.dart';
+import '../data/course_catalog.dart';
 import '../data/guides.dart';
 import '../data/lms.dart';
 import '../data/models.dart';
