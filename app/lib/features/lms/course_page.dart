@@ -373,7 +373,11 @@ class _BuyBox extends StatelessWidget {
             ],
             const SizedBox(height: 16),
             for (final t in [
-              '${course.lessons.length} ders · ${course.videoCount} video · ${course.pdfCount} PDF',
+              [
+                '${course.lessons.length} ders',
+                if (course.videoCount > 0) '${course.videoCount} video',
+                if (course.pdfCount > 0) '${course.pdfCount} PDF',
+              ].join(' · '),
               'Web ve mobil uygulamada izle',
               'Güvenli ödeme: Stripe',
             ])
